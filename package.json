@@ -1,0 +1,21 @@
+{
+  "name": "menuscol",
+  "version": "2.1.0",
+  "description": "Menus et inscriptions cantine - cuisine centrale",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "init-db": "node src/db/seed.js"
+  },
+  "author": "Agence NumériCity",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "body-parser": "1.17.1",
+    "cors": "2.8.4",
+    "express": "4.15.2",
+    "jsonwebtoken": "8.1.0",
+    "request": "2.81.0",
+    "sqlite3": "^5.1.6",
+    "underscore": "1.8.3"
+  }
+}
