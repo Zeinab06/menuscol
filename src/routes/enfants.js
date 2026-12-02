@@ -20,9 +20,9 @@ function verifierToken(req) {
 router.get('/', function (req, res) {
   var user = verifierToken(req);
   if (!user) return res.status(401).json({ message: 'Non connecté' });
-  var sql = 'SELECT enfants.*, ecoles.nom AS ecole FROM enfants JOIN ecoles ON ecoles.id = enfants.ecole_id';
-  if (req.query.ecole) sql += ' WHERE ecole_id = ' + req.query.ecole;
-  db.all(sql, function (err, rows) {
+  var sql = 'SELECT enfants.*, ecoles.nom AS ecole FROM enfants JOIN ecoles ON ecoles.id = enfants.ecole_id WHERE enfants.parent_id = ?';
+  if (req.query.ecole) sql += ' AND enfants.ecole_id = ' + req.query.ecole;
+  db.all(sql, [user.id] ,function (err, rows) {
     if (err) return res.status(500).send(err.message);
     res.json(rows);
   });
