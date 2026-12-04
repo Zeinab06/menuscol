@@ -21,8 +21,13 @@ router.get('/', function (req, res) {
   var user = verifierToken(req);
   if (!user) return res.status(401).json({ message: 'Non connecté' });
   var sql = 'SELECT enfants.*, ecoles.nom AS ecole FROM enfants JOIN ecoles ON ecoles.id = enfants.ecole_id where enfants.parent_id = ?';
-  if (req.query.ecole) sql += ' AND enfants.ecole_id = ' + req.query.ecole;
-  db.all(sql, [user.id] ,function (err, rows) {
+  var params = [user.id];
+  if (req.query.ecole) 
+    {
+      sql += ' AND enfants.ecole_id = ?' ;
+      params.push(req.query.ecole);
+    }
+  db.all(sql, params ,function (err, rows) {
     if (err) return res.status(500).send(err.message);
     res.json(rows);
   });
