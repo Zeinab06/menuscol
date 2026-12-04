@@ -14,7 +14,6 @@
     "cors": "2.8.4",
     "express": "4.15.2",
     "jsonwebtoken": "8.1.0",
-    "request": "2.81.0",
     "sqlite3": "^5.1.6",
     "underscore": "1.8.3"
   }
