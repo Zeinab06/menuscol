@@ -20,9 +20,9 @@ function verifierToken(req) {
 router.get('/', function (req, res) {
   var user = verifierToken(req);
   if (!user) return res.status(401).json({ message: 'Non connecté' });
-  var sql = 'SELECT enfants.*, ecoles.nom AS ecole FROM enfants JOIN ecoles ON ecoles.id = enfants.ecole_id';
-  if (req.query.ecole) sql += ' WHERE ecole_id = ' + req.query.ecole;
-  db.all(sql, function (err, rows) {
+  var sql = 'SELECT enfants.*, ecoles.nom AS ecole FROM enfants JOIN ecoles ON ecoles.id = enfants.ecole_id where enfants.parent_id = ?';
+  if (req.query.ecole) sql += ' AND enfants.ecole_id = ' + req.query.ecole;
+  db.all(sql, [user.id] ,function (err, rows) {
     if (err) return res.status(500).send(err.message);
     res.json(rows);
   });
@@ -32,9 +32,12 @@ router.get('/', function (req, res) {
 router.put('/:id/allergies', function (req, res) {
   var user = verifierToken(req);
   if (!user) return res.status(401).json({ message: 'Non connecté' });
-  db.run('UPDATE enfants SET allergies = ? WHERE id = ?', [req.body.allergies, req.params.id], function (err) {
-    if (err) return res.status(500).send(err.message);
-    res.json({ ok: true });
+  db.get('SELECT * FROM enfants WHERE id = ? AND parent_id = ?', [req.params.id, user.id], function (err, row) {
+    if (!row) return res.status(404).json({ message: 'Enfant non trouvé' });
+    db.run('UPDATE enfants SET allergies = ? WHERE id = ?', [req.body.allergies, req.params.id], function (err) {
+      if (err) return res.status(500).send(err.message);
+      res.json({ ok: true });
+    });
   });
 });
 
@@ -42,11 +45,15 @@ router.put('/:id/allergies', function (req, res) {
 router.get('/:id/inscriptions', function (req, res) {
   var user = verifierToken(req);
   if (!user) return res.status(401).json({ message: 'Non connecté' });
-  db.all('SELECT * FROM inscriptions WHERE enfant_id = ?', [req.params.id], function (err, rows) {
+  db.get('SELECT * FROM enfants WHERE id = ? AND parent_id = ?', [req.params.id, user.id], function (err, row) {
+    if (!row) return res.status(404).json({ message: 'Enfant non trouvé' });
+    db.all('SELECT * FROM inscriptions WHERE enfant_id = ?', [req.params.id], function (err, rows) {
     if (err) return res.status(500).send(err.message);
     rows.forEach(function (i) { i.date_affichee = formatDate(i.date); });
     res.json(rows);
   });
+  });
+  
 });
 
 module.exports = router;
