@@ -45,11 +45,15 @@ router.put('/:id/allergies', function (req, res) {
 router.get('/:id/inscriptions', function (req, res) {
   var user = verifierToken(req);
   if (!user) return res.status(401).json({ message: 'Non connecté' });
-  db.all('SELECT * FROM inscriptions WHERE enfant_id = ?', [req.params.id], function (err, rows) {
+  db.get('SELECT * FROM enfants WHERE id = ? AND parent_id = ?', [req.params.id, user.id], function (err, row) {
+    if (!row) return res.status(404).json({ message: 'Enfant non trouvé' });
+    db.all('SELECT * FROM inscriptions WHERE enfant_id = ?', [req.params.id], function (err, rows) {
     if (err) return res.status(500).send(err.message);
     rows.forEach(function (i) { i.date_affichee = formatDate(i.date); });
     res.json(rows);
   });
+  });
+  
 });
 
 module.exports = router;
