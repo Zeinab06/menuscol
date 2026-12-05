@@ -24,4 +24,29 @@ router.get('/parents', function (req, res) {
   });
 });
 
+
+ router.get('/repas', function (req, res) {
+
+  var ecole = req.query.ecole;
+  var date = req.query.date;
+
+  if (!ecole || !date) {
+    return res.status(400).json({
+      message: 'Veuillez renseigner une école et une date'
+    });
+  }
+
+  var sql = 'SELECT enfants.regime, COUNT(*) AS nombre_repas ' +
+            'FROM inscriptions ' +
+            'JOIN enfants ON inscriptions.enfant_id = enfants.id ' +
+            'WHERE enfants.ecole_id = ? AND inscriptions.date = ? ' +
+            'GROUP BY enfants.regime';
+
+  db.all(sql, [ecole, date], function (err, rows) {
+    if (err) return res.status(500).send(err.message);
+    res.json(rows);
+  });
+    
+});
+
 module.exports = router;
