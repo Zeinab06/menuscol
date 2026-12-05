@@ -15,7 +15,7 @@ app.use('/api/menus', require('./routes/menus'));
 app.use('/api/enfants', require('./routes/enfants'));
 app.use('/api/admin', exigerAdmin, require('./routes/admin'));
 
-app.use(function (err, req, res, next) {
+app.use(function (err, req, res, _next) {
   res.status(500).send(err.stack);
 });
 

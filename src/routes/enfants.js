@@ -10,7 +10,7 @@ var SECRET = process.env.JWT_SECRET;
 function verifierToken(req) {
   var h = req.headers.authorization;
   if (!h) return null;
-  try { return jwt.verify(h.replace('Bearer ', ''), SECRET); } catch (e) { return null; }
+  try { return jwt.verify(h.replace('Bearer ', ''), SECRET); } catch { return null; }
 }
 
 // liste des enfants avec allergies (utilisée par l'écran "Mes enfants")

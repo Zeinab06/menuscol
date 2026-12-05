@@ -11,7 +11,7 @@ function exigerAdmin(req, res, next) {
   var h = req.headers.authorization;
   if (!h) return res.status(401).json({ message: 'Non connecté' });
   var user;
-  try { user = jwt.verify(h.replace('Bearer ', ''), SECRET); } catch (e) { return res.status(401).json({ message: 'Non connecté' }); }
+  try { user = jwt.verify(h.replace('Bearer ', ''), SECRET); } catch { return res.status(401).json({ message: 'Non connecté' }); }
     if (user.admin!== 1) 
         return res.status(403).json({ message: 'Accès refusé' });
     next();
