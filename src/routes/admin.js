@@ -1,11 +1,10 @@
 var express = require('express');
 var db = require('../db/db');
 var router = express.Router();
+var helpers = require('../utils/helpers');
 
-function formatDate(d) {
-  var parts = d.split('-');
-  return parts[2] + '/' + parts[1] + '/' + parts[0];
-}
+
+
 
 // ajout d'un menu par la cuisine centrale
 router.post('/menus', function (req, res) {
@@ -13,7 +12,7 @@ router.post('/menus', function (req, res) {
   db.run('INSERT INTO menus (date, entree, plat, plat_vegetarien, dessert, allergenes) VALUES (?, ?, ?, ?, ?, ?)',
     [m.date, m.entree, m.plat, m.plat_vegetarien, m.dessert, m.allergenes], function (err) {
       if (err) return res.status(500).send(err.message);
-      res.json({ id: this.lastID, date_affichee: formatDate(m.date) });
+      res.json({ id: this.lastID, date_affichee: helpers.formatDate(m.date) });
     });
 });
 

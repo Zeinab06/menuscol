@@ -4,14 +4,14 @@
 // 3. admin différent de 1 -> réponse 403
 // 4. Sinon -> next()
 var jwt = require('jsonwebtoken');
-var SECRET = 'menuscol_jwt_secret_2021';
+var SECRET = process.env.JWT_SECRET;
 
 
 function exigerAdmin(req, res, next) {
   var h = req.headers.authorization;
   if (!h) return res.status(401).json({ message: 'Non connecté' });
   var user;
-  try { user = jwt.verify(h.replace('Bearer ', ''), SECRET); } catch (e) { return res.status(401).json({ message: 'Non connecté' }); }
+  try { user = jwt.verify(h.replace('Bearer ', ''), SECRET); } catch { return res.status(401).json({ message: 'Non connecté' }); }
     if (user.admin!== 1) 
         return res.status(403).json({ message: 'Accès refusé' });
     next();
