@@ -3,7 +3,7 @@ var jwt = require('jsonwebtoken');
 var db = require('../db/db');
 var router = express.Router();
 
-var SECRET = 'menuscol_jwt_secret_2021';
+var SECRET = process.env.JWT_SECRET;
 
 router.post('/login', function (req, res) {
   db.get('SELECT * FROM parents WHERE email = ? AND motdepasse = ?', [req.body.email, req.body.motdepasse], function (err, parent) {

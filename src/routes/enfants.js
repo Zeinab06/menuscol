@@ -3,7 +3,7 @@ var jwt = require('jsonwebtoken');
 var db = require('../db/db');
 var router = express.Router();
 
-var SECRET = 'menuscol_jwt_secret_2021';
+var SECRET = process.env.JWT_SECRET;
 
 function formatDate(d) {
   var parts = d.split('-');

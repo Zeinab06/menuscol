@@ -4,7 +4,7 @@
 // 3. admin différent de 1 -> réponse 403
 // 4. Sinon -> next()
 var jwt = require('jsonwebtoken');
-var SECRET = 'menuscol_jwt_secret_2021';
+var SECRET = process.env.JWT_SECRET;
 
 
 function exigerAdmin(req, res, next) {
