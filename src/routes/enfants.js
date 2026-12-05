@@ -2,13 +2,10 @@ var express = require('express');
 var jwt = require('jsonwebtoken');
 var db = require('../db/db');
 var router = express.Router();
+var helpers = require('../utils/helpers');
 
 var SECRET = process.env.JWT_SECRET;
 
-function formatDate(d) {
-  var parts = d.split('-');
-  return parts[2] + '/' + parts[1] + '/' + parts[0];
-}
 
 function verifierToken(req) {
   var h = req.headers.authorization;
@@ -54,7 +51,7 @@ router.get('/:id/inscriptions', function (req, res) {
     if (!row) return res.status(404).json({ message: 'Enfant non trouvé' });
     db.all('SELECT * FROM inscriptions WHERE enfant_id = ?', [req.params.id], function (err, rows) {
     if (err) return res.status(500).send(err.message);
-    rows.forEach(function (i) { i.date_affichee = formatDate(i.date); });
+    rows.forEach(function (i) { i.date_affichee = helpers.formatDate(i.date); });
     res.json(rows);
   });
   });
