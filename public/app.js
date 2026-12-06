@@ -32,3 +32,30 @@ function chargerEnfants() {
     document.getElementById('enfants').innerHTML = html;
   });
 }
+
+
+
+function chargerRepas() {
+  var ecole = document.getElementById('ecole').value;
+  var date = document.getElementById('dateRepas').value;
+  fetch('/api/admin/repas?ecole=' + ecole + '&date=' + date, { headers: { Authorization: 'Bearer ' + token } }).then(function (r) { return r.json(); }).then(function (data) {
+    if (data.message) { alert(data.message); return; }
+    var html = '<h3>Repas du ' + date + ' pour l\'école ' + ecole + '</h3>';
+    html += '<p>Nombre de repas par régime :</p><ul>';
+    data.repas_par_regime.forEach(function (r) {
+      html += '<li>' + r.regime + ' : ' + r.nombre_repas + '</li>';
+    });
+    html += '</ul>';
+    if (data.allergies.length > 0) {
+      html += '<p>Allergies présentes :</p><ul>';
+      data.allergies.forEach(function (a) {
+        html += '<li>' + a.allergies + '</li>';
+      });
+      html += '</ul>';
+    } else {
+      html += '<p>Aucune allergie signalée.</p>';
+    }
+    document.getElementById('resultatRepas').innerHTML = html;
+  });
+}
+
