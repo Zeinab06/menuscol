@@ -29,6 +29,7 @@ router.get('/parents', function (req, res) {
 
   var ecole = req.query.ecole;
   var date = req.query.date;
+  
 
   if (!ecole || !date) {
     return res.status(400).json({
@@ -41,12 +42,25 @@ router.get('/parents', function (req, res) {
             'JOIN enfants ON inscriptions.enfant_id = enfants.id ' +
             'WHERE enfants.ecole_id = ? AND inscriptions.date = ? ' +
             'GROUP BY enfants.regime';
+  var sqlallergiesdate = 'SELECT DISTINCT enfants.allergies ' +
+                       'FROM inscriptions ' +
+                       'JOIN enfants ON inscriptions.enfant_id = enfants.id ' +
+                       'WHERE enfants.ecole_id = ? AND inscriptions.date = ? AND enfants.allergies!= ""';   
 
   db.all(sql, [ecole, date], function (err, rows) {
     if (err) return res.status(500).send(err.message);
-    res.json(rows);
-  });
     
+    db.all(sqlallergiesdate, [ecole, date], function (err, allergies) {
+    if (err) return res.status(500).send(err.message);
+    res.json({ repas_par_regime: rows, allergies: allergies });
+   });
+  });
+  
+
+    
+  
 });
+
+         
 
 module.exports = router;
